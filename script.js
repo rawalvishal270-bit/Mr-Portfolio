@@ -82,7 +82,9 @@ $$('[data-link]').forEach((anchor) => {
 $$('[data-project]').forEach((anchor) => {
   const { project, type } = anchor.dataset;
   const label = type === 'github' ? 'GitHub code' : 'Live demo';
-  setLink(anchor, PROJECT_LINKS[project][type], `${label} coming soon.`);
+  const url = PROJECT_LINKS[project][type];
+  if (!url) { anchor.hidden = true; return; }
+  setLink(anchor, url, label + ' coming soon.');
 });
 
 /* ---------- Dark / light theme ---------- */
@@ -268,7 +270,10 @@ form.addEventListener('submit', async (event) => {
 
   // Be honest: nothing is sent until a form service is connected
   if (!FORM_ENDPOINT) {
-    setStatus('Your message was NOT sent: the form is not connected to an email service yet.', 'bad');
+    const subject = encodeURIComponent(form.elements.subject.value.trim());
+    const body = encodeURIComponent('From: ' + form.elements.name.value.trim() + ' (' + form.elements.email.value.trim() + ')\n\n' + form.elements.message.value.trim());
+    window.location.href = 'mailto:rawalvishal270@gmail.com?subject=' + subject + '&body=' + body;
+    setStatus('Your email app should open with the message prepared. Review it and press Send there.', 'ok');
     return;
   }
 
